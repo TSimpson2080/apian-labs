@@ -1,0 +1,10 @@
+[project]
+name = "apian-relay"
+version = "0.0.1"
+description = "Apian Labs Relay Python SDK (placeholder)"
+requires-python = ">=3.9"
+readme = "README.md"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"

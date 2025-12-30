@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apianlabs.com/schemas/relay-events.schema.json",
+  "title": "Apian Labs Relay Event",
+  "type": "object",
+  "required": ["type", "eventId", "messageId", "ts", "data"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "message.delivered",
+        "message.failed",
+        "failover.triggered",
+        "receipt.received"
+      ]
+    },
+    "eventId": { "type": "string" },
+    "messageId": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "data": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string" },
+        "provider": { "type": "string" },
+        "error": {
+          "type": "object",
+          "properties": {
+            "category": { "type": "string" },
+            "message": { "type": "string" },
+            "recommendedAction": { "type": "string" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "examples": [
+    {
+      "type": "message.delivered",
+      "eventId": "evt_123",
+      "messageId": "msg_123",
+      "ts": "2025-01-01T12:00:12Z",
+      "data": {
+        "provider": "telnyx",
+        "status": "delivered"
+      }
+    }
+  ]
+}

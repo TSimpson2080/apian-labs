@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: Apian Labs Relay API
+  version: "1.0.0"
+  description: SMS reliability API with deterministic failover, trace timelines, and signed webhooks.
+servers:
+  - url: https://api.apianlabs.com
+security:
+  - ApiKeyAuth: []
+paths:
+  /messages:
+    post:
+      summary: Send an SMS message
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "201":
+          description: Message accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendMessageResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /messages/{messageId}:
+    get:
+      summary: Get message details and latest status
+      operationId: getMessage
+      parameters:
+        - $ref: "#/components/parameters/MessageId"
+      responses:
+        "200":
+          description: Message details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /messages/{messageId}/trace:
+    get:
+      summary: Get trace timeline for a message
+      operationId: getTrace
+      parameters:
+        - $ref: "#/components/parameters/MessageId"
+      responses:
+        "200":
+          description: Trace timeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TraceTimeline"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /webhooks:
+    post:
+      summary: Create a webhook endpoint
+      operationId: createWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebhookRequest"
+      responses:
+        "201":
+          description: Webhook created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookEndpoint"
+    get:
+      summary: List webhook endpoints
+      operationId: listWebhooks
+      responses:
+        "200":
+          description: List of webhooks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListWebhooksResponse"
+  /webhooks/{webhookId}:
+    delete:
+      summary: Delete a webhook endpoint
+      operationId: deleteWebhook
+      parameters:
+        - $ref: "#/components/parameters/WebhookId"
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  parameters:
+    MessageId:
+      name: messageId
+      in: path
+      required: true
+      schema:
+        type: string
+    WebhookId:
+      name: webhookId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: Rate limited
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    SendMessageRequest:
+      type: object
+      required: [to, body]
+      properties:
+        to:
+          type: string
+          description: Destination phone number
+        from:
+          type: string
+          description: Sender phone number
+        body:
+          type: string
+        segment:
+          type: string
+        idempotencyKey:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        testMode:
+          type: boolean
+          default: false
+    SendMessageResponse:
+      type: object
+      required: [messageId, status]
+      properties:
+        messageId:
+          type: string
+        status:
+          $ref: "#/components/schemas/MessageStatus"
+        traceUrl:
+          type: string
+          format: uri
+        acceptedAt:
+          type: string
+          format: date-time
+    Message:
+      type: object
+      required: [messageId, to, status]
+      properties:
+        messageId:
+          type: string
+        to:
+          type: string
+        from:
+          type: string
+        body:
+          type: string
+        segment:
+          type: string
+        status:
+          $ref: "#/components/schemas/MessageStatus"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MessageStatus:
+      type: string
+      enum: [queued, sending, sent, delivered, failed, canceled]
+    TraceTimeline:
+      type: object
+      required: [messageId, events]
+      properties:
+        messageId:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/TraceEvent"
+    TraceEvent:
+      type: object
+      required: [ts, type]
+      properties:
+        ts:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum:
+            - message.accepted
+            - attempt.started
+            - attempt.succeeded
+            - attempt.failed
+            - failover.triggered
+            - receipt.received
+            - webhook.dispatched
+        attemptIndex:
+          type: integer
+        provider:
+          type: string
+        error:
+          $ref: "#/components/schemas/NormalizedError"
+        payload:
+          type: object
+          additionalProperties: true
+    NormalizedError:
+      type: object
+      properties:
+        category:
+          type: string
+          enum:
+            - invalid_request
+            - auth
+            - compliance
+            - insufficient_funds
+            - rate_limited
+            - provider_down
+            - provider_rejected
+            - timeout
+            - unknown
+        code:
+          type: string
+        message:
+          type: string
+        recommendedAction:
+          type: string
+          description: Recommended operator action
+    CreateWebhookRequest:
+      type: object
+      required: [url, events]
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+            enum: [message.delivered, message.failed, failover.triggered, receipt.received]
+        secret:
+          type: string
+          description: Optional shared secret for signature
+    WebhookEndpoint:
+      type: object
+      required: [id, url, events, createdAt]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        secretLast4:
+          type: string
+        status:
+          type: string
+          enum: [active, disabled]
+        createdAt:
+          type: string
+          format: date-time
+    ListWebhooksResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebhookEndpoint"
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
