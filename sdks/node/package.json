@@ -1,5 +1,5 @@
 {
-  "name": "apian-relay",
+  "name": "@apian-labs/relay",
   "version": "0.1.0",
   "description": "Apian Labs Relay Node SDK",
   "main": "dist/index.js",
@@ -23,5 +23,17 @@
     "@types/node": "^22.10.2",
     "eslint": "^9.17.0",
     "typescript": "^5.7.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TSimpson2080/apian-labs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TSimpson2080/apian-labs/issues"
+  },
+  "homepage": "https://github.com/TSimpson2080/apian-labs#readme",
+  "publishConfig": {
+    "access": "public"
   }
 }

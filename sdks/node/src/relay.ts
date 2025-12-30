@@ -15,7 +15,7 @@ export interface RelayClientOptions {
   baseUrl?: string;
 }
 
-export class RelayClient {
+export class Relay {
   private client: AxiosInstance;
 
   constructor(options: RelayClientOptions) {

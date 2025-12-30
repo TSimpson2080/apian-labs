@@ -12,7 +12,7 @@ This quickstart walks you through sending a test message with Apian Labs Relay a
 ## 1) Install the Node SDK
 
 ```bash
-npm install apian-relay
+npm install @apian-labs/relay
 ```
 
 ## 2) Configure your API key
@@ -24,9 +24,9 @@ export API_KEY="your_api_key"
 ## 3) Send a test message
 
 ```js
-import { RelayClient } from "apian-relay";
+import { Relay } from "@apian-labs/relay";
 
-const relay = new RelayClient({
+const relay = new Relay({
   apiKey: process.env.API_KEY,
   baseUrl: "https://api.apianlabs.com",
 });

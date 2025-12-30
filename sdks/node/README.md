@@ -7,15 +7,15 @@ This README shows how to send messages with the Relay SDK and verify webhook sig
 ## Install
 
 ```bash
-npm install apian-relay
+npm install @apian-labs/relay
 ```
 
 ## Usage
 
 ```js
-import { RelayClient } from "apian-relay";
+import { Relay } from "@apian-labs/relay";
 
-const relay = new RelayClient({
+const relay = new Relay({
   apiKey: process.env.API_KEY,
   baseUrl: "https://api.apianlabs.com",
 });
@@ -32,7 +32,7 @@ const trace = await relay.getTrace(message.messageId);
 ## Webhook verification
 
 ```js
-import { verifyWebhookSignature } from "apian-relay";
+import { verifyWebhookSignature } from "@apian-labs/relay";
 
 const isValid = verifyWebhookSignature(rawBody, headers, webhookSecret);
 ```

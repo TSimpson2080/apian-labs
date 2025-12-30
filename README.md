@@ -25,7 +25,7 @@ Apian Labs Relay is an SMS-first reliability layer for transactional notificatio
 1) Install the SDK (Node):
 
 ```bash
-npm install apian-relay
+npm install @apian-labs/relay
 ```
 
 2) Create an API key in the Apian Labs portal and export it locally:
@@ -37,9 +37,9 @@ export API_KEY="your_api_key"
 3) Send a test message:
 
 ```js
-import { RelayClient } from "apian-relay";
+import { Relay } from "@apian-labs/relay";
 
-const relay = new RelayClient({
+const relay = new Relay({
   apiKey: process.env.API_KEY,
   baseUrl: "https://api.apianlabs.com",
 });
